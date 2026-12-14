@@ -16,6 +16,7 @@
       --accent: #6366f1;
       --green: #10b981;
       --amber: #f59e0b;
+      --rose: #e11d48;
       --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -304,7 +305,7 @@
       border-bottom: 1px solid var(--border);
     }
     .modal-close {
-      background: #e11d48;
+      background: var(--rose);
       color: #fff;
       border: none;
       padding: 8px 14px;
@@ -321,7 +322,7 @@
     .overlay-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       z-index: 60;
       display: none;
       align-items: center;
@@ -413,6 +414,11 @@
       color: #6ee7b7;
       min-height: 18px;
     }
+    .error-note {
+      font-size: 0.82rem;
+      color: #fda4af;
+      min-height: 18px;
+    }
     footer {
       text-align: center;
       color: var(--muted);
@@ -436,7 +442,7 @@
         <a class="menu-link" href="#menu-dream">Dream Goal</a>
         <a class="menu-link" href="#menu-socials">Socials</a>
         <button class="menu-link support-pill" onclick="openDonateModal()">❤️ Support / UPI</button>
-        <button class="menu-link admin-pill" onclick="openAdminModal()">Admin</button>
+        <button class="menu-link admin-pill" id="header-admin-btn" onclick="requestAdminAccess()">🔒 Admin</button>
       </nav>
     </div>
   </header>
@@ -492,7 +498,7 @@
     <section id="menu-dream" class="section-block">
       <div class="section-header-row">
         <h2 class="section-title">Encourage &amp; Dream Gear Goal</h2>
-        <button class="bar-action ghost" style="padding:5px 11px; font-size:0.8rem;" onclick="openAdminModal()">Edit in Admin</button>
+        <button class="bar-action ghost" style="padding:5px 11px; font-size:0.8rem;" onclick="requestAdminAccess()">🔒 Admin Edit</button>
       </div>
       <div class="dream-card">
         <div class="dream-top">
@@ -614,15 +620,56 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal (Post / Upload Dream Link, Photo & Progress Amounts) -->
-  <div class="overlay-modal" id="admin-modal" onclick="if(event.target === this) closeAdminModal();">
+  <!-- Admin Login Gate Modal (ID + Numeric-Only Password) -->
+  <div class="overlay-modal" id="admin-login-modal" onclick="if(event.target === this) closeAdminLoginModal();">
     <div class="dialog-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Restricted Admin Login</strong>
+        <button class="modal-close" style="padding:5px 10px;" onclick="closeAdminLoginModal()">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted);">
+        Authorized access only. Password must contain numbers only (0–9).
+      </p>
+
+      <form id="admin-login-form" onsubmit="verifyAdminCredentials(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field-group">
+          <label for="login-admin-id">Admin ID</label>
+          <input id="login-admin-id" type="text" autocomplete="username" required placeholder="Enter Admin ID" />
+        </div>
+
+        <div class="field-group">
+          <label for="login-admin-pass">Numeric Password (Numbers Only)</label>
+          <input
+            id="login-admin-pass"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]+"
+            autocomplete="current-password"
+            required
+            placeholder="Enter numeric PIN"
+            oninput="enforceDigitsOnly(this)"
+          />
+        </div>
+
+        <div class="error-note" id="login-error-note"></div>
+
+        <button type="submit" id="login-submit-btn" class="bar-action green" style="width:100%; padding:10px;">Verify &amp; Unlock Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal (Only accessible after verified login) -->
+  <div class="overlay-modal" id="admin-modal" onclick="if(event.target === this) closeAdminModal();">
+    <div class="dialog-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong>Admin Panel — Dream Gear &amp; Goal</strong>
-        <button class="modal-close" style="padding:5px 10px;" onclick="closeAdminModal()">✕</button>
+        <div style="display:flex; gap:6px;">
+          <button class="bar-action ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="lockAdminSession()">Lock</button>
+          <button class="modal-close" style="padding:5px 10px;" onclick="closeAdminModal()">✕</button>
+        </div>
       </div>
       <p style="font-size:0.8rem; color:var(--muted);">
-        Yahan se link, photo, aur raised/target amount post/update karein. Changes is browser mein turant save honge; sabhi visitors ko permanent dikhane ke liye "Copy JSON" se `SUPPORT_CONFIG` update karein.
+        Yahan se link, photo, aur raised/target amount post/update karein. Changes is browser mein turant save honge; sabhi visitors ko permanent dikhane ke liye "Copy Config" se `DEFAULT_SUPPORT_CONFIG` update karein.
       </p>
 
       <div class="field-group">
@@ -681,6 +728,15 @@
 
   <script>
     const STORAGE_KEY = 'emmritez_hub_support_v1';
+    const ADMIN_CREDENTIALS = {
+      id: 'emmritez',
+      numericPin: '300890'
+    };
+
+    let isAdminAuthenticated = false;
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    let lockoutInterval = null;
 
     // ====== 1. APPS LIST ======
     const APPS = [
@@ -776,6 +832,122 @@
         `upi://pay?pa=${encodeURIComponent(currentConfig.upiId || '918369819')}&pn=${encodeURIComponent(currentConfig.payeeName || 'Ritesh Srivastava')}&cu=INR`;
     }
 
+    // ====== ADMIN SECURITY & RESTRICTIONS ======
+    function enforceDigitsOnly(inputEl) {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+        document.getElementById('login-error-note').textContent = 'Password me sirf numbers (0-9) allowed hain, text nahi.';
+      } else if (Date.now() >= lockoutUntil) {
+        document.getElementById('login-error-note').textContent = '';
+      }
+    }
+
+    function updateHeaderAdminButton() {
+      const btn = document.getElementById('header-admin-btn');
+      if (!btn) return;
+      btn.textContent = isAdminAuthenticated ? '🔓 Admin (Unlocked)' : '🔒 Admin';
+    }
+
+    function requestAdminAccess() {
+      if (isAdminAuthenticated) {
+        openAdminPanelDirect();
+        return;
+      }
+      openAdminLoginModal();
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById('login-admin-id').value = '';
+      document.getElementById('login-admin-pass').value = '';
+      document.getElementById('login-error-note').textContent = '';
+      syncLockoutState();
+      document.getElementById('admin-login-modal').classList.add('open');
+      setTimeout(() => document.getElementById('login-admin-id').focus(), 50);
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('admin-login-modal').classList.remove('open');
+    }
+
+    function syncLockoutState() {
+      const now = Date.now();
+      const submitBtn = document.getElementById('login-submit-btn');
+      const idInput = document.getElementById('login-admin-id');
+      const passInput = document.getElementById('login-admin-pass');
+      const errNote = document.getElementById('login-error-note');
+
+      if (now < lockoutUntil) {
+        const secs = Math.ceil((lockoutUntil - now) / 1000);
+        submitBtn.disabled = true;
+        idInput.disabled = true;
+        passInput.disabled = true;
+        errNote.textContent = `Too many wrong attempts. Try again in ${secs}s.`;
+
+        if (!lockoutInterval) {
+          lockoutInterval = setInterval(() => {
+            if (Date.now() >= lockoutUntil) {
+              clearInterval(lockoutInterval);
+              lockoutInterval = null;
+              failedAttempts = 0;
+              submitBtn.disabled = false;
+              idInput.disabled = false;
+              passInput.disabled = false;
+              errNote.textContent = '';
+            } else {
+              const rem = Math.ceil((lockoutUntil - Date.now()) / 1000);
+              errNote.textContent = `Too many wrong attempts. Try again in ${rem}s.`;
+            }
+          }, 500);
+        }
+      } else {
+        submitBtn.disabled = false;
+        idInput.disabled = false;
+        passInput.disabled = false;
+      }
+    }
+
+    function verifyAdminCredentials(event) {
+      event.preventDefault();
+      if (Date.now() < lockoutUntil) {
+        syncLockoutState();
+        return;
+      }
+
+      const enteredId = document.getElementById('login-admin-id').value.trim();
+      const enteredPass = document.getElementById('login-admin-pass').value.trim();
+      const errNote = document.getElementById('login-error-note');
+
+      if (!/^[0-9]+$/.test(enteredPass)) {
+        errNote.textContent = 'Password kewal numbers (0-9) me hona chahiye.';
+        return;
+      }
+
+      if (enteredId === ADMIN_CREDENTIALS.id && enteredPass === ADMIN_CREDENTIALS.numericPin) {
+        isAdminAuthenticated = true;
+        failedAttempts = 0;
+        lockoutUntil = 0;
+        updateHeaderAdminButton();
+        closeAdminLoginModal();
+        openAdminPanelDirect();
+      } else {
+        failedAttempts += 1;
+        if (failedAttempts >= 3) {
+          lockoutUntil = Date.now() + 30000;
+          syncLockoutState();
+        } else {
+          errNote.textContent = `Invalid ID or numeric password (${failedAttempts}/3 attempts used).`;
+        }
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminAuthenticated = false;
+      pendingUploadedDataUrl = null;
+      updateHeaderAdminButton();
+      closeAdminModal();
+    }
+
     function openDonateModal() {
       document.getElementById('copy-upi-btn').textContent = 'Copy UPI';
       document.getElementById('donate-modal').classList.add('open');
@@ -791,7 +963,11 @@
       });
     }
 
-    function openAdminModal() {
+    function openAdminPanelDirect() {
+      if (!isAdminAuthenticated) {
+        openAdminLoginModal();
+        return;
+      }
       pendingUploadedDataUrl = null;
       document.getElementById('adm-title').value = currentConfig.dreamTitle || '';
       document.getElementById('adm-desc').value = currentConfig.dreamDesc || '';
@@ -823,6 +999,7 @@
     }
 
     function handleAdminImageUpload(event) {
+      if (!isAdminAuthenticated) return;
       const file = event.target.files && event.target.files[0];
       if (!file) return;
 
@@ -830,7 +1007,6 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // Compress to max 600px so localStorage stays lightweight
           const maxDim = 600;
           let w = img.width;
           let h = img.height;
@@ -861,6 +1037,11 @@
     }
 
     function saveAdminSettings() {
+      if (!isAdminAuthenticated) {
+        closeAdminModal();
+        openAdminLoginModal();
+        return;
+      }
       const typedPath = document.getElementById('adm-photo-path').value.trim();
       let chosenImage = currentConfig.dreamImage;
 
@@ -892,6 +1073,7 @@
     }
 
     function copyConfigJson() {
+      if (!isAdminAuthenticated) return;
       const exportObj = {
         ...currentConfig,
         dreamImage: currentConfig.dreamImage && currentConfig.dreamImage.startsWith('data:image/')
@@ -904,11 +1086,12 @@
     }
 
     function resetAdminDefault() {
+      if (!isAdminAuthenticated) return;
       currentConfig = { ...DEFAULT_SUPPORT_CONFIG };
       pendingUploadedDataUrl = null;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       applyConfigToUI();
-      openAdminModal();
+      openAdminPanelDirect();
       document.getElementById('admin-status-note').textContent = 'Reset to default settings.';
     }
 
@@ -925,6 +1108,7 @@
 
     loadConfig();
     applyConfigToUI();
+    updateHeaderAdminButton();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
