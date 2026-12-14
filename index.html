@@ -14,6 +14,8 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #6366f1;
+      --green: #10b981;
+      --amber: #f59e0b;
       --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -61,6 +63,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .menu-link {
       background: rgba(255, 255, 255, 0.04);
@@ -70,12 +73,33 @@
       border-radius: 999px;
       font-size: 0.88rem;
       font-weight: 600;
+      cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .menu-link:hover {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+    }
+    .menu-link.support-pill {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .menu-link.support-pill:hover {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06281e;
+    }
+    .menu-link.admin-pill {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .menu-link.admin-pill:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #1f1300;
     }
     .container {
       max-width: 960px;
@@ -86,12 +110,19 @@
       scroll-margin-top: 76px;
       margin-top: 28px;
     }
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 700;
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
     }
     .bar-stack {
       display: flex;
@@ -157,9 +188,23 @@
       border-radius: 9px;
       border: none;
       cursor: pointer;
+      display: inline-block;
     }
     .bar-action:hover {
       opacity: 0.92;
+    }
+    .bar-action.green {
+      background: var(--green);
+      color: #052e22;
+    }
+    .bar-action.amber {
+      background: var(--amber);
+      color: #1f1300;
+    }
+    .bar-action.ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
     .card {
       background: var(--card);
@@ -170,11 +215,80 @@
     .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
     .card p { color: var(--muted); font-size: 0.9rem; }
 
-    /* Game Modal */
+    /* Dream Item & Progress Bar */
+    .dream-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dream-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .dream-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dream-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .dream-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #0b1020;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--accent));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 50;
       display: none;
       flex-direction: column;
@@ -189,7 +303,7 @@
       gap: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .modal-bar button {
+    .modal-close {
       background: #e11d48;
       color: #fff;
       border: none;
@@ -203,6 +317,101 @@
       width: 100%;
       border: 0;
       background: #000;
+    }
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay-modal.open { display: flex; }
+    .dialog-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .qr-frame {
+      width: 210px;
+      height: 210px;
+      margin: 4px auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+    .upi-row code {
+      color: #a5b4fc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field-group input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .admin-preview-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .status-note {
+      font-size: 0.8rem;
+      color: #6ee7b7;
+      min-height: 18px;
     }
     footer {
       text-align: center;
@@ -224,8 +433,10 @@
       <nav class="menu-bar" aria-label="Single Page Menu">
         <a class="menu-link" href="#menu-apps">Apps</a>
         <a class="menu-link" href="#menu-games">Games</a>
+        <a class="menu-link" href="#menu-dream">Dream Goal</a>
         <a class="menu-link" href="#menu-socials">Socials</a>
-        <a class="menu-link" href="#menu-about">About</a>
+        <button class="menu-link support-pill" onclick="openDonateModal()">❤️ Support / UPI</button>
+        <button class="menu-link admin-pill" onclick="openAdminModal()">Admin</button>
       </nav>
     </div>
   </header>
@@ -233,13 +444,17 @@
   <main class="container" id="top">
     <!-- APPS HORIZONTAL BARS -->
     <section id="menu-apps" class="section-block">
-      <h1 class="section-title">Apps Menu</h1>
+      <div class="section-header-row">
+        <h1 class="section-title">Apps Menu</h1>
+      </div>
       <div class="bar-stack" id="apps-bars"></div>
     </section>
 
     <!-- GAMES HORIZONTAL BARS -->
     <section id="menu-games" class="section-block">
-      <h2 class="section-title">Games Menu</h2>
+      <div class="section-header-row">
+        <h2 class="section-title">Games Menu</h2>
+      </div>
       <div class="bar-stack">
         <div class="horizontal-bar">
           <div class="bar-left">
@@ -273,9 +488,45 @@
       </div>
     </section>
 
+    <!-- DREAM ITEM (AMAZON AFFILIATE) + PROGRESS BAR + SUPPORT -->
+    <section id="menu-dream" class="section-block">
+      <div class="section-header-row">
+        <h2 class="section-title">Encourage &amp; Dream Gear Goal</h2>
+        <button class="bar-action ghost" style="padding:5px 11px; font-size:0.8rem;" onclick="openAdminModal()">Edit in Admin</button>
+      </div>
+      <div class="dream-card">
+        <div class="dream-top">
+          <div class="dream-info">
+            <img id="dream-item-img" class="dream-img" src="./WhatsApp Image 2026-11-19 at 10.09.56 PM.jpeg" alt="Dream Gear" onerror="this.style.display='none'" />
+            <div class="bar-text">
+              <div class="bar-title" id="dream-item-title">Creator Studio / Smart Gear</div>
+              <div class="bar-sub" id="dream-item-desc">Help upgrade equipment for educational apps &amp; games</div>
+            </div>
+          </div>
+          <div class="dream-actions">
+            <a id="amazon-affiliate-btn" class="bar-action amber" href="https://www.amazon.in/" target="_blank" rel="noopener noreferrer">View on Amazon</a>
+            <button class="bar-action green" onclick="openDonateModal()">Donate via UPI</button>
+          </div>
+        </div>
+
+        <!-- Goal Progress Bar -->
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>Raised: <strong id="goal-raised-text">₹0</strong> of <strong id="goal-target-text">₹0</strong></span>
+            <strong id="goal-percent-text" style="color: #6ee7b7;">0% Funded</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="goal-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SOCIALS HORIZONTAL BARS -->
     <section id="menu-socials" class="section-block">
-      <h2 class="section-title">Social Links</h2>
+      <div class="section-header-row">
+        <h2 class="section-title">Social Links</h2>
+      </div>
       <div class="bar-stack">
         <a class="horizontal-bar" href="https://youtube.com/@theemmritezshow?si=3b_oprsLVWfkgjDR" target="_blank" rel="noopener noreferrer">
           <div class="bar-left">
@@ -321,7 +572,9 @@
 
     <!-- ABOUT -->
     <section id="menu-about" class="section-block">
-      <h2 class="section-title">About</h2>
+      <div class="section-header-row">
+        <h2 class="section-title">About</h2>
+      </div>
       <div class="card">
         <h3>Ritesh Srivastava</h3>
         <p>Simple single-page menu portal for EmmRitez apps, learning portals, and browser games.</p>
@@ -337,12 +590,99 @@
   <div class="modal" id="game-modal">
     <div class="modal-bar">
       <strong id="game-modal-title">Game</strong>
-      <button onclick="closeGame()">Close</button>
+      <button class="modal-close" onclick="closeGame()">Close</button>
     </div>
     <iframe id="game-frame" src="" allow="fullscreen; gamepad; autoplay"></iframe>
   </div>
 
+  <!-- Support / UPI QR Popup Modal -->
+  <div class="overlay-modal" id="donate-modal" onclick="if(event.target === this) closeDonateModal();">
+    <div class="dialog-box" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Encourage &amp; Support</strong>
+        <button class="modal-close" style="padding:5px 10px;" onclick="closeDonateModal()">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted);">Scan UPI QR using PhonePe, GPay, Paytm, or BHIM to support EmmRitez projects.</p>
+      <div class="qr-frame">
+        <img id="upi-qr-image" src="./WhatsApp Image 2026-11-19 at 10.09.56 PM.jpeg" alt="UPI QR Code" onerror="this.alt='Upload UPI QR image to repo root';" />
+      </div>
+      <div class="upi-row">
+        <code id="upi-id-text">918369819</code>
+        <button class="bar-action" style="padding:6px 10px; font-size:0.8rem;" id="copy-upi-btn" onclick="copyUpiId()">Copy UPI</button>
+      </div>
+      <a id="upi-deep-link" class="bar-action green" href="upi://pay?pa=918369819&pn=Ritesh%20Srivastava&cu=INR">Pay via UPI App</a>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal (Post / Upload Dream Link, Photo & Progress Amounts) -->
+  <div class="overlay-modal" id="admin-modal" onclick="if(event.target === this) closeAdminModal();">
+    <div class="dialog-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Admin Panel — Dream Gear &amp; Goal</strong>
+        <button class="modal-close" style="padding:5px 10px;" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted);">
+        Yahan se link, photo, aur raised/target amount post/update karein. Changes is browser mein turant save honge; sabhi visitors ko permanent dikhane ke liye "Copy JSON" se `SUPPORT_CONFIG` update karein.
+      </p>
+
+      <div class="field-group">
+        <label for="adm-title">Dream Item Name</label>
+        <input id="adm-title" type="text" placeholder="e.g. Creator Studio / Smart Gear" />
+      </div>
+
+      <div class="field-group">
+        <label for="adm-desc">Short Description</label>
+        <input id="adm-desc" type="text" placeholder="e.g. Help upgrade equipment for apps & games" />
+      </div>
+
+      <div class="field-group">
+        <label for="adm-amazon-url">Amazon Affiliate Link</label>
+        <input id="adm-amazon-url" type="url" placeholder="https://www.amazon.in/dp/..." />
+      </div>
+
+      <div class="field-group">
+        <label for="adm-photo-file">Upload Dream Item Photo (PNG / JPG)</label>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img id="adm-photo-preview" class="admin-preview-img" src="./WhatsApp Image 2026-11-19 at 10.09.56 PM.jpeg" alt="Preview" onerror="this.style.display='none'" />
+          <input id="adm-photo-file" type="file" accept="image/*" onchange="handleAdminImageUpload(event)" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="adm-photo-path">Or Image Filename / URL in Repo</label>
+        <input id="adm-photo-path" type="text" placeholder="./dream-item.png or https://..." />
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label for="adm-raised">Raised Amount (₹)</label>
+          <input id="adm-raised" type="number" min="0" step="1" />
+        </div>
+        <div class="field-group">
+          <label for="adm-target">Target Amount (₹)</label>
+          <input id="adm-target" type="number" min="1" step="1" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="adm-upi">UPI ID / Number</label>
+        <input id="adm-upi" type="text" placeholder="918369819" />
+      </div>
+
+      <div class="status-note" id="admin-status-note"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+        <button class="bar-action green" style="flex:1;" onclick="saveAdminSettings()">Save &amp; Update Live</button>
+        <button class="bar-action ghost" onclick="copyConfigJson()">Copy Config</button>
+        <button class="bar-action amber" onclick="resetAdminDefault()">Reset</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const STORAGE_KEY = 'emmritez_hub_support_v1';
+
+    // ====== 1. APPS LIST ======
     const APPS = [
       { name: 'JHALAK', desc: 'Short Video App', url: 'https://emmritez.github.io/JHALAK/', img: 'Jhalak Short Video App Logo_2.png' },
       { name: 'MoralMate', desc: 'Values & Etiquette', url: 'https://emmritez.github.io/MoralMate/', img: 'icon-512x512.jpg' },
@@ -353,6 +693,40 @@
       { name: 'V-Tube', desc: 'Video Portal', url: 'https://emmritez.github.io/V-Tube/', img: 'Jhalak Short Video App Logo_2.png' }
     ];
 
+    // ====== 2. DEFAULT SUPPORT & DREAM GOAL CONFIG ======
+    const DEFAULT_SUPPORT_CONFIG = {
+      upiId: '918369819',
+      payeeName: 'Ritesh Srivastava',
+      upiQrImage: './WhatsApp Image 2026-11-19 at 10.09.56 PM.jpeg',
+      dreamTitle: 'Creator Studio / Smart Gear',
+      dreamDesc: 'Help upgrade equipment for educational apps & games',
+      amazonAffiliateUrl: 'https://www.amazon.in/',
+      dreamImage: './WhatsApp Image 2026-11-19 at 10.09.56 PM.jpeg',
+      collectedAmount: 12500,
+      targetAmount: 50000
+    };
+
+    let currentConfig = { ...DEFAULT_SUPPORT_CONFIG };
+    let pendingUploadedDataUrl = null;
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          currentConfig = { ...DEFAULT_SUPPORT_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (_) {
+        currentConfig = { ...DEFAULT_SUPPORT_CONFIG };
+      }
+    }
+
+    function resolveImageSrc(src) {
+      if (!src) return '';
+      if (src.startsWith('data:image/')) return src;
+      return encodeURI(src);
+    }
+
+    // Render Apps Horizontal Bars
     const barsWrap = document.getElementById('apps-bars');
     APPS.forEach(app => {
       const a = document.createElement('a');
@@ -373,6 +747,171 @@
       barsWrap.appendChild(a);
     });
 
+    function applyConfigToUI() {
+      document.getElementById('dream-item-title').textContent = currentConfig.dreamTitle || 'Dream Gear';
+      document.getElementById('dream-item-desc').textContent = currentConfig.dreamDesc || '';
+      document.getElementById('amazon-affiliate-btn').href = currentConfig.amazonAffiliateUrl || 'https://www.amazon.in/';
+
+      const dreamImg = document.getElementById('dream-item-img');
+      const resolvedDreamImg = resolveImageSrc(currentConfig.dreamImage);
+      if (resolvedDreamImg) {
+        dreamImg.style.display = '';
+        dreamImg.src = resolvedDreamImg;
+      } else {
+        dreamImg.style.display = 'none';
+      }
+
+      const raised = Math.max(0, Number(currentConfig.collectedAmount) || 0);
+      const target = Math.max(1, Number(currentConfig.targetAmount) || 1);
+      const pct = Math.min(100, Math.round((raised / target) * 100));
+
+      document.getElementById('goal-raised-text').textContent = '₹' + raised.toLocaleString('en-IN');
+      document.getElementById('goal-target-text').textContent = '₹' + target.toLocaleString('en-IN');
+      document.getElementById('goal-percent-text').textContent = pct + '% Funded';
+      document.getElementById('goal-progress-fill').style.width = pct + '%';
+
+      document.getElementById('upi-id-text').textContent = currentConfig.upiId || '918369819';
+      document.getElementById('upi-qr-image').src = resolveImageSrc(currentConfig.upiQrImage);
+      document.getElementById('upi-deep-link').href =
+        `upi://pay?pa=${encodeURIComponent(currentConfig.upiId || '918369819')}&pn=${encodeURIComponent(currentConfig.payeeName || 'Ritesh Srivastava')}&cu=INR`;
+    }
+
+    function openDonateModal() {
+      document.getElementById('copy-upi-btn').textContent = 'Copy UPI';
+      document.getElementById('donate-modal').classList.add('open');
+    }
+
+    function closeDonateModal() {
+      document.getElementById('donate-modal').classList.remove('open');
+    }
+
+    function copyUpiId() {
+      navigator.clipboard.writeText(currentConfig.upiId || '918369819').then(() => {
+        document.getElementById('copy-upi-btn').textContent = 'Copied!';
+      });
+    }
+
+    function openAdminModal() {
+      pendingUploadedDataUrl = null;
+      document.getElementById('adm-title').value = currentConfig.dreamTitle || '';
+      document.getElementById('adm-desc').value = currentConfig.dreamDesc || '';
+      document.getElementById('adm-amazon-url').value = currentConfig.amazonAffiliateUrl || '';
+      document.getElementById('adm-photo-path').value =
+        currentConfig.dreamImage && currentConfig.dreamImage.startsWith('data:image/')
+          ? '(Uploaded Image Saved)'
+          : (currentConfig.dreamImage || '');
+      document.getElementById('adm-raised').value = currentConfig.collectedAmount ?? 0;
+      document.getElementById('adm-target').value = currentConfig.targetAmount ?? 50000;
+      document.getElementById('adm-upi').value = currentConfig.upiId || '918369819';
+      document.getElementById('adm-photo-file').value = '';
+      document.getElementById('admin-status-note').textContent = '';
+
+      const preview = document.getElementById('adm-photo-preview');
+      const src = resolveImageSrc(currentConfig.dreamImage);
+      if (src) {
+        preview.style.display = '';
+        preview.src = src;
+      } else {
+        preview.style.display = 'none';
+      }
+
+      document.getElementById('admin-modal').classList.add('open');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.remove('open');
+    }
+
+    function handleAdminImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Compress to max 600px so localStorage stays lightweight
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          pendingUploadedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          const preview = document.getElementById('adm-photo-preview');
+          preview.style.display = '';
+          preview.src = pendingUploadedDataUrl;
+          document.getElementById('adm-photo-path').value = '(Uploaded Photo Ready)';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAdminSettings() {
+      const typedPath = document.getElementById('adm-photo-path').value.trim();
+      let chosenImage = currentConfig.dreamImage;
+
+      if (pendingUploadedDataUrl) {
+        chosenImage = pendingUploadedDataUrl;
+      } else if (typedPath && !typedPath.startsWith('(')) {
+        chosenImage = typedPath;
+      }
+
+      currentConfig = {
+        ...currentConfig,
+        dreamTitle: document.getElementById('adm-title').value.trim() || DEFAULT_SUPPORT_CONFIG.dreamTitle,
+        dreamDesc: document.getElementById('adm-desc').value.trim(),
+        amazonAffiliateUrl: document.getElementById('adm-amazon-url').value.trim() || 'https://www.amazon.in/',
+        dreamImage: chosenImage,
+        collectedAmount: Math.max(0, Number(document.getElementById('adm-raised').value) || 0),
+        targetAmount: Math.max(1, Number(document.getElementById('adm-target').value) || 1),
+        upiId: document.getElementById('adm-upi').value.trim() || '918369819'
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+        document.getElementById('admin-status-note').textContent = 'Saved! Live portal updated.';
+      } catch (_) {
+        document.getElementById('admin-status-note').textContent = 'Updated in session (storage full if image is large).';
+      }
+
+      applyConfigToUI();
+    }
+
+    function copyConfigJson() {
+      const exportObj = {
+        ...currentConfig,
+        dreamImage: currentConfig.dreamImage && currentConfig.dreamImage.startsWith('data:image/')
+          ? './dream-item.jpg'
+          : currentConfig.dreamImage
+      };
+      navigator.clipboard.writeText(JSON.stringify(exportObj, null, 2)).then(() => {
+        document.getElementById('admin-status-note').textContent = 'Config JSON copied to clipboard!';
+      });
+    }
+
+    function resetAdminDefault() {
+      currentConfig = { ...DEFAULT_SUPPORT_CONFIG };
+      pendingUploadedDataUrl = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      applyConfigToUI();
+      openAdminModal();
+      document.getElementById('admin-status-note').textContent = 'Reset to default settings.';
+    }
+
     function openGame(title, file) {
       document.getElementById('game-modal-title').textContent = title;
       document.getElementById('game-frame').src = encodeURI(file);
@@ -383,6 +922,9 @@
       document.getElementById('game-modal').classList.remove('open');
       document.getElementById('game-frame').src = '';
     }
+
+    loadConfig();
+    applyConfigToUI();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
