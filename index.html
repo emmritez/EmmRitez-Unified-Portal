@@ -10,6 +10,7 @@
     :root {
       --bg: #0b1020;
       --card: #131b33;
+      --card-hover: #192444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #6366f1;
@@ -33,7 +34,7 @@
       z-index: 20;
     }
     .nav-wrap {
-      max-width: 1080px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 12px 16px;
       display: flex;
@@ -77,7 +78,7 @@
       color: #fff;
     }
     .container {
-      max-width: 1080px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 12px 16px 24px;
     }
@@ -88,88 +89,86 @@
     .section-title {
       font-size: 1.2rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
-    .square-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .bar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .horizontal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 14px;
-    }
-    @media (min-width: 640px) {
-      .square-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    }
-    @media (min-width: 900px) {
-      .square-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    }
-    .square-tile {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      border-radius: 16px;
-      overflow: hidden;
       background: var(--card);
       border: 1px solid var(--border);
-      display: flex;
-      align-items: flex-end;
-      padding: 14px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      border-radius: 14px;
+      padding: 12px 16px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    .square-tile:hover {
-      transform: translateY(-2px);
+    .horizontal-bar:hover {
+      background: var(--card-hover);
       border-color: var(--accent);
+      transform: translateX(2px);
     }
-    .square-tile img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-    }
-    .square-tile .scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(11, 16, 32, 0.92), rgba(11, 16, 32, 0.15));
-      z-index: 2;
-    }
-    .square-tile .tile-label {
-      position: relative;
-      z-index: 3;
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: #fff;
-    }
-    .list-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    .bar-left {
+      display: flex;
+      align-items: center;
       gap: 14px;
+      min-width: 0;
+    }
+    .bar-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid var(--border);
+    }
+    .bar-text {
+      min-width: 0;
+    }
+    .bar-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-action {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+    }
+    .bar-action:hover {
+      opacity: 0.92;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
     }
-    .card h3 { font-size: 1.05rem; }
-    .card p { color: var(--muted); font-size: 0.88rem; }
-    .btn {
-      display: inline-block;
-      text-align: center;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-    }
-    .btn:hover { opacity: 0.92; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .card p { color: var(--muted); font-size: 0.9rem; }
 
     /* Game Modal */
     .modal {
@@ -232,72 +231,91 @@
   </header>
 
   <main class="container" id="top">
-    <!-- APPS SQUARE TILES -->
+    <!-- APPS HORIZONTAL BARS -->
     <section id="menu-apps" class="section-block">
       <h1 class="section-title">Apps Menu</h1>
-      <div class="square-grid" id="apps-grid"></div>
+      <div class="bar-stack" id="apps-bars"></div>
     </section>
 
-    <!-- GAMES -->
+    <!-- GAMES HORIZONTAL BARS -->
     <section id="menu-games" class="section-block">
       <h2 class="section-title">Games Menu</h2>
-      <div class="list-grid">
-        <div class="card">
-          <div>
-            <h3>Mystic Warrior 2D</h3>
-            <p>2D action game in browser.</p>
+      <div class="bar-stack">
+        <div class="horizontal-bar">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">Mystic Warrior 2D</div>
+              <div class="bar-sub">2D action game in browser</div>
+            </div>
           </div>
-          <button class="btn" onclick="openGame('Mystic Warrior 2D', 'Mystic Warrior 2D.html')">Play</button>
+          <button class="bar-action" onclick="openGame('Mystic Warrior 2D', 'Mystic Warrior 2D.html')">Play</button>
         </div>
-        <div class="card">
-          <div>
-            <h3>Lanka Dahan (Ramayana)</h3>
-            <p>8-stage platformer game.</p>
+
+        <div class="horizontal-bar">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">Lanka Dahan (Ramayana)</div>
+              <div class="bar-sub">8-stage platformer game</div>
+            </div>
           </div>
-          <button class="btn" onclick="openGame('Lanka Dahan (Ramayana)', 'Lanka Dahan (Ramayana).html')">Play</button>
+          <button class="bar-action" onclick="openGame('Lanka Dahan (Ramayana)', 'Lanka Dahan (Ramayana).html')">Play</button>
         </div>
-        <div class="card">
-          <div>
-            <h3>THOR - Wakanda Runner 3D</h3>
-            <p>3D endless runner game.</p>
+
+        <div class="horizontal-bar">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">THOR - Wakanda Runner 3D</div>
+              <div class="bar-sub">3D endless runner game</div>
+            </div>
           </div>
-          <button class="btn" onclick="openGame('THOR - Wakanda Runner 3D', 'THOR - Wakanda Runner 3D.html')">Play</button>
+          <button class="bar-action" onclick="openGame('THOR - Wakanda Runner 3D', 'THOR - Wakanda Runner 3D.html')">Play</button>
         </div>
       </div>
     </section>
 
-    <!-- SOCIALS -->
+    <!-- SOCIALS HORIZONTAL BARS -->
     <section id="menu-socials" class="section-block">
       <h2 class="section-title">Social Links</h2>
-      <div class="list-grid">
-        <div class="card">
-          <div>
-            <h3>YouTube</h3>
-            <p>@theemmritezshow</p>
+      <div class="bar-stack">
+        <a class="horizontal-bar" href="https://youtube.com/@theemmritezshow?si=3b_oprsLVWfkgjDR" target="_blank" rel="noopener noreferrer">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">YouTube</div>
+              <div class="bar-sub">@theemmritezshow</div>
+            </div>
           </div>
-          <a class="btn" href="https://youtube.com/@theemmritezshow?si=3b_oprsLVWfkgjDR" target="_blank" rel="noopener noreferrer">Open YouTube</a>
-        </div>
-        <div class="card">
-          <div>
-            <h3>Facebook</h3>
-            <p>Official Page</p>
+          <span class="bar-action">Open</span>
+        </a>
+
+        <a class="horizontal-bar" href="https://www.facebook.com/share/1DZDkFwLB6/" target="_blank" rel="noopener noreferrer">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">Facebook</div>
+              <div class="bar-sub">Official Page</div>
+            </div>
           </div>
-          <a class="btn" href="https://www.facebook.com/share/1DZDkFwLB6/" target="_blank" rel="noopener noreferrer">Open Facebook</a>
-        </div>
-        <div class="card">
-          <div>
-            <h3>Instagram</h3>
-            <p>@emmritez</p>
+          <span class="bar-action">Open</span>
+        </a>
+
+        <a class="horizontal-bar" href="https://www.instagram.com/emmritez?utm_source=qr&bqrl=ZzB2MWY2eGRsYXkx" target="_blank" rel="noopener noreferrer">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">Instagram</div>
+              <div class="bar-sub">@emmritez</div>
+            </div>
           </div>
-          <a class="btn" href="https://www.instagram.com/emmritez?utm_source=qr&bqrl=ZzB2MWY2eGRsYXkx" target="_blank" rel="noopener noreferrer">Open Instagram</a>
-        </div>
-        <div class="card">
-          <div>
-            <h3>WhatsApp Channel</h3>
-            <p>Updates &amp; Links</p>
+          <span class="bar-action">Open</span>
+        </a>
+
+        <a class="horizontal-bar" href="https://whatsapp.com/channel/0029Vb6R2k7GOj9u4ltkMw2b" target="_blank" rel="noopener noreferrer">
+          <div class="bar-left">
+            <div class="bar-text">
+              <div class="bar-title">WhatsApp Channel</div>
+              <div class="bar-sub">Updates &amp; Links</div>
+            </div>
           </div>
-          <a class="btn" href="https://whatsapp.com/channel/0029Vb6R2k7GOj9u4ltkMw2b" target="_blank" rel="noopener noreferrer">Join Channel</a>
-        </div>
+          <span class="bar-action">Join</span>
+        </a>
       </div>
     </section>
 
@@ -305,10 +323,8 @@
     <section id="menu-about" class="section-block">
       <h2 class="section-title">About</h2>
       <div class="card">
-        <div>
-          <h3>Ritesh Srivastava</h3>
-          <p>Simple single-page menu portal for EmmRitez apps, learning portals, and browser games.</p>
-        </div>
+        <h3>Ritesh Srivastava</h3>
+        <p>Simple single-page menu portal for EmmRitez apps, learning portals, and browser games.</p>
       </div>
     </section>
 
@@ -328,28 +344,33 @@
 
   <script>
     const APPS = [
-      { name: 'JHALAK', url: 'https://emmritez.github.io/JHALAK/', img: 'Jhalak Short Video App Logo_2.png' },
-      { name: 'MoralMate', url: 'https://emmritez.github.io/MoralMate/', img: 'icon-512x512.jpg' },
-      { name: 'VaniSetu', url: 'https://emmritez.github.io/VaniSetu/', img: 'icon-512x512 (1).png' },
-      { name: 'ApnaBazaar', url: 'https://emmritez.github.io/ApnaBazaar/', img: 'favicon png.png' },
-      { name: 'DIL - DOSTI - PYAR', url: 'https://emmritez.github.io/DIL---DOSTI---PYAR/', img: 'dil-dosti-pyar.png' },
-      { name: 'Education', url: 'https://emmritez.github.io/SHIKSHA/', img: './512x512.png' },
-      { name: 'V-Tube', url: 'https://emmritez.github.io/V-Tube/', img: 'Jhalak Short Video App Logo_2.png' }
+      { name: 'JHALAK', desc: 'Short Video App', url: 'https://emmritez.github.io/JHALAK/', img: 'Jhalak Short Video App Logo_2.png' },
+      { name: 'MoralMate', desc: 'Values & Etiquette', url: 'https://emmritez.github.io/MoralMate/', img: 'icon-512x512.jpg' },
+      { name: 'VaniSetu', desc: 'Language Learning', url: 'https://emmritez.github.io/VaniSetu/', img: 'icon-512x512 (1).png' },
+      { name: 'ApnaBazaar', desc: 'Store Portal', url: 'https://emmritez.github.io/ApnaBazaar/', img: 'favicon png.png' },
+      { name: 'DIL - DOSTI - PYAR', desc: 'Chatroom App', url: 'https://emmritez.github.io/DIL---DOSTI---PYAR/', img: 'dil-dosti-pyar.png' },
+      { name: 'Education', desc: 'Study Portal', url: 'https://emmritez.github.io/SHIKSHA/', img: './512x512.png' },
+      { name: 'V-Tube', desc: 'Video Portal', url: 'https://emmritez.github.io/V-Tube/', img: 'Jhalak Short Video App Logo_2.png' }
     ];
 
-    const grid = document.getElementById('apps-grid');
+    const barsWrap = document.getElementById('apps-bars');
     APPS.forEach(app => {
       const a = document.createElement('a');
-      a.className = 'square-tile';
+      a.className = 'horizontal-bar';
       a.href = app.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.innerHTML = `
-        <img src="${encodeURI(app.img)}" alt="${app.name}" onerror="this.style.display='none'" />
-        <div class="scrim"></div>
-        <span class="tile-label">${app.name}</span>
+        <div class="bar-left">
+          <img class="bar-thumb" src="${encodeURI(app.img)}" alt="${app.name}" onerror="this.style.display='none'" />
+          <div class="bar-text">
+            <div class="bar-title">${app.name}</div>
+            <div class="bar-sub">${app.desc}</div>
+          </div>
+        </div>
+        <span class="bar-action">Open</span>
       `;
-      grid.appendChild(a);
+      barsWrap.appendChild(a);
     });
 
     function openGame(title, file) {
